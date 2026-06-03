@@ -10,6 +10,7 @@ function App() {
   });
 
   const [errors, setErrors] = useState({});
+  const [submittedData, setSubmittedData] = useState(null); // 👈 for popup
 
   const validate = () => {
     let err = {};
@@ -39,12 +40,19 @@ function App() {
   const submit = async () => {
     if (!validate()) return;
 
-    await axios.post("http://localhost:8080/api/add", data);
+    try {
+      await axios.post("http://localhost:8080/api/add", data);
 
-    alert("🎉 Friend Added Successfully!");
+      // Show popup with data
+      setSubmittedData(data);
 
-    setData({ name: "", email: "", birthday: "" });
-    setErrors({});
+      // Reset form
+      setData({ name: "", email: "", birthday: "" });
+      setErrors({});
+    } catch (error) {
+      console.error(error);
+      alert("Error while adding friend");
+    }
   };
 
   return (
@@ -87,6 +95,20 @@ function App() {
 
         <button onClick={submit}>Add Friend 🚀</button>
       </div>
+
+      {/* ✅ POPUP */}
+      {submittedData && (
+        <div className="popup">
+          <div className="popup-card">
+            <h3>🎉 Friend Added Successfully!</h3>
+            <p><strong>Name:</strong> {submittedData.name}</p>
+            <p><strong>Email:</strong> {submittedData.email}</p>
+            <p><strong>Birthday:</strong> {submittedData.birthday}</p>
+
+            <button onClick={() => setSubmittedData(null)}>OK</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
